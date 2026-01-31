@@ -1,0 +1,349 @@
+/* NJT-style ticket mock (responsive + iOS safe areas)
+   Requested tweaks:
+   - Reduce the white gap between QR and colored border (thin line)
+   - Middle text slightly larger; ONLY the zone number is bold
+   - Expires line smaller and not bold
+*/
+
+:root{
+  --top-blue: #1e7cc6;
+  --top-blue2: #186db3;
+  --qr-border: #f2d100; /* overwritten by picker */
+  --card-radius: 22px;
+}
+
+html, body{
+  width:100%;
+  height:100%;
+  margin:0;
+}
+
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow:hidden;
+  /* top blue, bottom white (not pure blue full-screen) */
+  background: linear-gradient(to bottom,
+    var(--top-blue) 0%,
+    var(--top-blue2) 42%,
+    #ffffff 42%,
+    #ffffff 100%);
+}
+
+/* ---------------- Color picker overlay (QR border color) ---------------- */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+}
+
+.overlay.hidden{ display:none; }
+
+.picker-card{
+  width:min(92vw, 420px);
+  border-radius:18px;
+  box-shadow: 0 18px 45px rgba(0,0,0,0.12);
+  padding:22px 18px 18px;
+  box-sizing:border-box;
+  text-align:center;
+  background:#ffffff;
+}
+
+.picker-title{
+  font-size:18px;
+  font-weight:800;
+  color:#111;
+}
+
+.picker-sub{
+  margin-top:6px;
+  font-size:13px;
+  color:#444;
+}
+
+.color-grid{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:14px;
+}
+
+.swatch{
+  width:100%;
+  aspect-ratio: 1 / 1;
+  border-radius:14px;
+  border:2px solid rgba(0,0,0,0.08);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,0.35);
+  cursor:pointer;
+  background: var(--swatch, #ddd);
+}
+
+.swatch:active{ transform: scale(0.98); }
+
+/* Swatch colors */
+.swatch-green{   --swatch:#22c55e; }
+.swatch-magenta{ --swatch:#d946ef; }
+.swatch-pink{    --swatch:#ff4fa3; }
+.swatch-red{     --swatch:#ef4444; }
+.swatch-silver{  --swatch:#c7c7c7; }
+.swatch-yellow{  --swatch:#f2d100; }
+.swatch-blue{    --swatch:#2563eb; }
+
+/* ---------------- Main screen ---------------- */
+.screen{
+  height:100%;
+  width:100%;
+  box-sizing:border-box;
+  display:none; /* shown after picking a color */
+  flex-direction:column;
+  align-items:center;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+
+.screen.is-visible{ display:flex; }
+
+.app-header{
+  width:100%;
+  max-width:560px;
+  height:58px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:#ffffff;
+}
+
+.back{
+  width:40px;
+  font-size:44px;
+  line-height:1;
+  opacity:0.95;
+}
+
+.header-title{
+  font-size:18px;
+  font-weight:800;
+}
+
+.header-spacer{ width:40px; }
+
+.ticket-card{
+  width: min(90vw, 520px);
+  background:#ffffff;
+  border-radius: var(--card-radius);
+  box-shadow: 0 18px 45px rgba(0,0,0,0.22);
+  padding: 18px 18px 20px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  /* take remaining space under the header; if a short screen, allow scrolling rather than cutting off text */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ---------------- QR block ---------------- */
+.qr-area{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.qr-frame{
+  width: clamp(180px, 48vw, 230px);
+  height: clamp(180px, 48vw, 230px);
+  padding: 14px; /* thickness of colored frame */
+  box-sizing:border-box;
+  background: var(--qr-border);
+  border-radius: 22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.qr-frame:active{ transform: scale(0.995); }
+
+.qr-inner{
+  width:100%;
+  height:100%;
+  background:#ffffff;
+  border-radius: 14px;
+  /* thin white line between QR and colored border */
+  padding:1px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.qr-image{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.tap{
+  margin-top:10px;
+  font-size:14px;
+  color:#2a2a2a;
+}
+
+.divider{
+  margin: 12px 0 10px;
+  border-top:2px dashed #cfd8e3;
+}
+
+/* ---------------- Ticket details ---------------- */
+.details{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height: 0;
+}
+
+.route-type{
+  text-align:center;
+  color:#e40000;
+  letter-spacing: 1px;
+  font-size: 34px;          /* +1 size */
+  font-weight:600;          /* not bold; only the zone number is bold */
+  margin-top: 2px;
+}
+
+.zone-number{
+  text-align:center;
+  font-size: 56px;
+  font-weight:900;          /* ONLY bold element */
+  margin-top: 8px;
+  line-height:1;
+  color:#000;
+}
+
+.zone-label{
+  text-align:center;
+  font-size: 24px;          /* +1 size */
+  font-weight:600;
+  margin-top: 6px;
+  color:#000;
+}
+
+.zone-sub{
+  text-align:center;
+  font-size: 19px;          /* +1 size */
+  font-weight:500;
+  margin-top: 8px;
+  color:#000;
+}
+
+/* Large blank area (increase this to get more lower whitespace) */
+.details-spacer{
+  flex: 1 1 auto;
+  /* You tested this and it gives the best "original app" feel */
+  min-height: clamp(115px, 22vh, 235px);
+}
+
+/* Blinking tri-color bar: 1s cycle, 0.5s invisible */
+@keyframes blinkHalf{
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.color-bar{
+  width: 100%;
+  height: 18px;
+  border-radius: 10px;
+  overflow: hidden;
+  /* Draw the 3-color bar on the container itself (more reliable on iOS than empty flex children) */
+  background: linear-gradient(90deg,
+    #f5a04c 0% 33.33%,
+    #8ff1e6 33.33% 66.66%,
+    #b9b9b9 66.66% 100%);
+  animation: blinkHalf 1s steps(2, end) infinite;
+}
+
+/* spans remain in the DOM but are not used for rendering */
+.color-bar .seg{ display:none; }
+
+
+.thin-track{
+  width: 92%;
+  height: 8px;
+  border-radius: 8px;
+  background:#dedede;
+  margin-top: 10px;
+}
+
+.expires{
+  margin-top: 16px;
+  font-size: 30px;          /* smaller by one */
+  font-weight:500;          /* not bold */
+  color:#111;
+}
+
+.validator{
+  margin-top: 8px;
+  font-size: 16px;
+  color:#222;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- QR modal ---------- */
+.qr-modal{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.qr-modal.show{ display:flex; }
+
+.qr-modal-content{
+  width: min(92vw, 520px);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* reuse qr-frame styles, but slightly larger */
+.qr-frame.modal-frame{
+  width: min(80vw, 360px);
+  height: min(80vw, 360px);
+}
+
+#qr-modal-img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  border-radius: 12px;
+  image-rendering: pixelated;
+}
+
+.qr-modal-hint{
+  margin-top: 12px;
+  font-size: 14px;
+  color: #2a2a2a;
+}
+
+/* Small-screen safety: reduce sizes to avoid overflow */
+@media (max-height: 720px){
+  .ticket-card{ width: min(92vw, 520px); }
+  .qr-frame{ width: min(56vw, 210px); height: min(56vw, 210px); padding: 12px; }
+  .route-type{ font-size: 32px; }
+  .zone-number{ font-size: 52px; }
+  .zone-label{ font-size: 22px; }
+  .zone-sub{ font-size: 18px; }
+  /* IMPORTANT: on shorter screens this media rule overrides the base rule.
+     Keep it in sync, otherwise edits to .details-spacer may look like they have no effect. */
+  .details-spacer{ min-height: clamp(115px, 22vh, 235px); }
+  .expires{ font-size: 28px; }
+}
